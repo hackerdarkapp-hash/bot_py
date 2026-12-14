@@ -11,11 +11,11 @@ except ImportError:
     print("ثبّت telethon")
     sys.exit(1)
 
-API_ID   = int(os.environ.get("API_ID", 0))
-API_HASH = os.environ.get("API_HASH", "")
-SESSION  = "saqer_bot"
-PHONE    = os.environ.get("PHONE", "")
+API_ID    = int(os.environ.get("API_ID", 0))
+API_HASH  = os.environ.get("API_HASH", "")
+PHONE     = os.environ.get("PHONE", "")
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
+SESSION   = "saqer_bot"
 
 PROMO = """📲 𝑺𝑨𝑸𝑬𝑹 | خدمات هكر واختراق #
 
@@ -126,20 +126,22 @@ async def initial_broadcast(client, groups):
 
 
 async def keep_alive():
-    """يبقي السيرفر نشط على Render"""
-    from aiohttp import web
+    try:
+        from aiohttp import web
 
-    async def health(request):
-        return web.Response(text=f"OK | Replies: {total_replies} | Groups: {len(group_set)}")
+        async def health(request):
+            return web.Response(text=f"OK | Replies: {total_replies} | Groups: {len(group_set)}")
 
-    app = web.Application()
-    app.router.add_get("/", health)
-    port = int(os.environ.get("PORT", 10000))
-    runner = web.AppRunner(app)
-    await runner.setup()
-    site = web.TCPSite(runner, "0.0.0.0", port)
-    await site.start()
-    print(f"[INFO] Health server on port {port}", flush=True)
+        app = web.Application()
+        app.router.add_get("/", health)
+        port = int(os.environ.get("PORT", 10000))
+        runner = web.AppRunner(app)
+        await runner.setup()
+        site = web.TCPSite(runner, "0.0.0.0", port)
+        await site.start()
+        print(f"[INFO] Health server on port {port}", flush=True)
+    except:
+        pass
 
 
 async def main():
@@ -148,7 +150,7 @@ async def main():
     print("=" * 50, flush=True)
 
     if not API_ID or not API_HASH:
-        print("[ERROR] Set API_ID and API_HASH in environment variables!", flush=True)
+        print("[ERROR] Set API_ID and API_HASH!", flush=True)
         return
 
     if BOT_TOKEN:
@@ -161,8 +163,8 @@ async def main():
         if PHONE:
             await client.start(phone=lambda: PHONE)
         else:
-            print("[WARN] No PHONE set, trying interactive...", flush=True)
-            await client.start()
+            print("[ERROR] Set PHONE variable!", flush=True)
+            return
 
     me = await client.get_me()
     print(f"[LOGIN] {me.first_name} | +{me.phone}", flush=True)
@@ -194,7 +196,6 @@ async def main():
         await send_promo(client, event.chat)
 
     await keep_alive()
-
     await client.run_until_disconnected()
 
 
